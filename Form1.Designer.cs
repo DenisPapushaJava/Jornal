@@ -191,7 +191,10 @@ namespace Jornal
             "60",
             "70",
             "80",
-            "90"});
+            "90",
+            "100",
+            "120",
+            "200"});
             this.comboBox_Thickness.Location = new System.Drawing.Point(156, 416);
             this.comboBox_Thickness.Name = "comboBox_Thickness";
             this.comboBox_Thickness.Size = new System.Drawing.Size(257, 21);

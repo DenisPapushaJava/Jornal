@@ -48,21 +48,22 @@ namespace Jornal
         }
 
 
-        private void ConnectAccess(string query)
+        private async Task ConnectAccess(string query)
         {
-            ConnectionStringSettings conString;
-            conString = ConfigurationManager.ConnectionStrings["pathdb"];
+            ConnectionStringSettings conString = ConfigurationManager.ConnectionStrings["pathdb"];
             try
             {
-                OleDbConnection dbConn = new OleDbConnection(conString.ConnectionString);
-                OleDbCommand dbCommand = new OleDbCommand(query, dbConn)
+                using (OleDbConnection dbConn = new OleDbConnection(conString.ConnectionString))
                 {
-                    Connection = dbConn,
-                    CommandText = query
-                };
-                dbConn.Open();
-                dbCommand.ExecuteNonQuery();
-                dbConn.Close();
+                    using (OleDbCommand dbCommand = new OleDbCommand(query, dbConn))
+                    {
+                        dbCommand.Connection = dbConn;
+                        dbCommand.CommandText = query;
+
+                        await dbConn.OpenAsync();
+                        await dbCommand.ExecuteNonQueryAsync();
+                    }
+                }
             }
             catch
             {
@@ -71,30 +72,38 @@ namespace Jornal
                 Environment.Exit(0);
             }
         }
-        private void ConnectDB(ConnectionStringSettings conStr, string qry)
+        private async Task ConnectDB(ConnectionStringSettings conStr, string qry)
         {
-            OleDbConnection dbConn = new OleDbConnection(conStr.ConnectionString);
-            OleDbCommand dbCommand = new OleDbCommand(qry, dbConn);
-            OleDbDataAdapter da = new OleDbDataAdapter();
-            System.Data.DataTable dt = new System.Data.DataTable();
-            DataSet ds = new DataSet();
-            dbCommand.Connection = dbConn;
-            dbCommand.CommandText = qry;
-            dbConn.Open();
-            da.SelectCommand = dbCommand;
-            da.Fill(ds);
-            dt = ds.Tables[0];
-            Grid_Order.DataSource = dt;
-            Grid_Order.Columns["Код"].Visible = false;
-            Grid_Order.Columns["Color"].Visible = false;
-            Grid_Order.Columns["Коэффициент"].Visible = false;
-            Grid_Order.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dbConn.Close();
+            using (OleDbConnection dbConn = new OleDbConnection(conStr.ConnectionString))
+            {
+                using (OleDbCommand dbCommand = new OleDbCommand(qry, dbConn))
+                {
+                    OleDbDataAdapter da = new OleDbDataAdapter();
+                    System.Data.DataTable dt = new System.Data.DataTable();
+                    DataSet ds = new DataSet();
+
+                    dbCommand.Connection = dbConn;
+                    dbCommand.CommandText = qry;
+
+                    await dbConn.OpenAsync();
+
+                    da.SelectCommand = dbCommand;
+                    await Task.Run(() => da.Fill(ds));
+
+                    dt = ds.Tables[0];
+                    Grid_Order.DataSource = dt;
+                    Grid_Order.Columns["Код"].Visible = false;
+                    Grid_Order.Columns["Color"].Visible = false;
+                    Grid_Order.Columns["Коэффициент"].Visible = false;
+                    Grid_Order.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+                }
+            }
+
             statusStrip.Visible = false;
         }
 
 
-        private void LoadData()
+        private async void LoadData()
         {
 
             ConnectionStringSettings conString;
@@ -102,7 +111,7 @@ namespace Jornal
             string query = "SELECT * FROM Orders";
             try
             {
-               ConnectDB(conString, query);
+               await ConnectDB(conString, query);
             }
             catch
             {
@@ -115,7 +124,7 @@ namespace Jornal
             
         }
 
-        private void LoadDataSortDay()
+        private async void LoadDataSortDay()
         {
             checkBox_Finished.Checked = false;
             checkBox_Sent.Checked = false;
@@ -128,7 +137,7 @@ namespace Jornal
             OleDbConnection dbConn = new OleDbConnection(conString.ConnectionString);
             try
             {
-                ConnectDB(conString, query);
+                await ConnectDB(conString, query);
             }
             catch
             {
@@ -138,7 +147,7 @@ namespace Jornal
             }
         }
 
-        private void SortChoiceDate()
+        private async void SortChoiceDate()
         {
             checkBox_DateDay.Checked = false;
             checkBox_Finished.Checked = false;
@@ -154,7 +163,7 @@ namespace Jornal
             OleDbConnection dbConn = new OleDbConnection(conString.ConnectionString);
             try
             {
-                ConnectDB(conString, query);
+                await ConnectDB(conString, query);
             }
             catch
             {
@@ -173,7 +182,7 @@ namespace Jornal
             }
         }
 
-        private void LoadInWork()
+        private async void LoadInWork()
         {           
             checkBox_DateDay.Checked = false;
             checkBox_Finished.Checked = false;
@@ -187,7 +196,7 @@ namespace Jornal
                 OleDbConnection dbConn = new OleDbConnection(conString.ConnectionString);
                 try
                 {
-                    ConnectDB(conString, query);
+                    await ConnectDB(conString, query);
                 }
                 catch
                 {
@@ -198,7 +207,7 @@ namespace Jornal
             }
         }
 
-        private void LoadFinished()
+        private async void LoadFinished()
         {
             
             checkBox_DateDay.Checked = false;
@@ -214,7 +223,7 @@ namespace Jornal
                 OleDbConnection dbConn = new OleDbConnection(conString.ConnectionString);
                 try
                 {
-                    ConnectDB(conString, query);
+                    await ConnectDB(conString, query);
                 }
                 catch
                 {
@@ -225,7 +234,7 @@ namespace Jornal
             }
         }
 
-        private void LoadSented()
+        private async void LoadSented()
         {
             checkBox_DateDay.Checked = false;
             checkBox_InWork.Checked = false;
@@ -239,7 +248,7 @@ namespace Jornal
                 OleDbConnection dbConn = new OleDbConnection(conString.ConnectionString);
                 try
                 {
-                    ConnectDB(conString, query);
+                    await ConnectDB(conString, query);
                 }
                 catch
                 {
@@ -296,7 +305,7 @@ namespace Jornal
             ClearTextResult();           
         }
 
-        private void AddBLCB_In_DB()
+        private async void AddBLCB_In_DB()
         {
             if (Grid_Order.Rows.Count != 0 && Grid_Order.CurrentRow != null)
             {
@@ -334,7 +343,7 @@ namespace Jornal
                         try
                         {
                             string query = "UPDATE Orders set БЛЦБ='" + NumberBLCB + "' WHERE Код = " + key;
-                            ConnectAccess(query);
+                            await ConnectAccess(query);
                         }
                         catch
                         {
@@ -355,7 +364,7 @@ namespace Jornal
             Grid_Order.Rows[key].DefaultCellStyle.BackColor = Color.FromArgb(color);
         }
 
-        private void ColorInDB(int color)
+        private async void ColorInDB(int color)
         {
             if (Grid_Order.Rows.Count != 0 && Grid_Order.CurrentRow != null)
             {
@@ -386,7 +395,7 @@ namespace Jornal
                         dbReader.Read();
 
                         string query = "UPDATE Orders set Color='" + color + "' WHERE Код = " + key;
-                        ConnectAccess(query);
+                        await ConnectAccess(query);
                         dbConn.Close();
                     }
                 }
@@ -404,7 +413,7 @@ namespace Jornal
                     dbReader.Read();
 
                     string query = "UPDATE Orders set Color='" + color + "' WHERE Код = " + key;
-                    ConnectAccess(query);
+                    await ConnectAccess(query);
                     dbConn.Close();
                 }
             }
@@ -423,7 +432,7 @@ namespace Jornal
             }
         }
 
-        private void NewOrd()
+        private async void NewOrd()
         {
             int myColor;
             bool isColor = int.TryParse(ConfigurationManager.AppSettings["TechnologColor"], out myColor);
@@ -491,7 +500,7 @@ namespace Jornal
                         "', '" + steelGrade + "', '" + thickness +
                         "', '" + size + "', '" + lenghtCut + "', '" + weight + "', '" + sheetCount + "','" +
                         priceResult + "','" + myColor + "','" + kFDetPunDB + "'  )";
-                    ConnectAccess(query);
+                    await ConnectAccess(query);
                     dbConn.Close();
                     flagCut = false;
                 }
@@ -520,7 +529,7 @@ namespace Jornal
                         "', '" + size + "', '" + lenghtCut + "', '" + weight + "', '" + sheetCount + "','" +
                         priceResult + "','" + myColor + "','" + kFDetPunDB + "'  )";
 
-                    ConnectAccess(query);
+                    await ConnectAccess(query);
                     dbConn.Close();
                     flagCut = false;
                 }
@@ -548,12 +557,12 @@ namespace Jornal
                         "', '" + steelGrade + "', '" + thickness +
                         "', '" + size + "', '" + lenghtCut + "', '" + weight + "', '" + sheetCount + "','" +
                         priceResult + "','" + myColor + "','" + kFDetPunDB + "'  )";
-                    ConnectAccess(query);
+                    await ConnectAccess(query);
                     dbConn.Close();
                     flagCut = false;
                 }
 
-                if (newOrder.comboBox_Cut.Text == "Газо-кислородная" & thickness >= 16 & thickness <= 90)
+                if (newOrder.comboBox_Cut.Text == "Газо-кислородная" & thickness >= 16 & thickness <= 201)
                 {
                     string queryPrice = "SELECT * FROM PriceG";
                     ConnectionStringSettings conString;
@@ -577,7 +586,7 @@ namespace Jornal
                         "', '" + size + "', '" + lenghtCut + "', '" + weight + "', '" + sheetCount + "','" +
                         priceResult + "','" + myColor + "','" + kFDetPunDB + "'  )";
 
-                    ConnectAccess(query);
+                    await ConnectAccess(query);
                     dbConn.Close();
                     flagCut = false;
                 }
@@ -593,7 +602,7 @@ namespace Jornal
             }
         }
 
-        private void Delete()
+        private async void Delete()
         {
             {
                 //Кнопка удалить___________________________________________________
@@ -610,14 +619,14 @@ namespace Jornal
                     if (resDel == DialogResult.OK)
                     {
                         string query = "DELETE FROM Orders WHERE Код=" + key;
-                        ConnectAccess(query);
+                        await ConnectAccess(query);
                         UpdateDataGrid();
                     }
                 }
             }
         }
 
-        private void Edit()
+        private async void Edit()
         {
             if (Grid_Order.Rows.Count != 0 && Grid_Order.CurrentRow != null)
             {
@@ -716,7 +725,7 @@ namespace Jornal
                                            size + "', Ход='" + lenghtCut + "', Вес='" + weight + "', Кол_во_листов='" +
                                            sheetCount + "', Стоимость='" + priceResult + "', Коэффициент='" + kFDetPunDB + "' WHERE Код = " + key;
 
-                            ConnectAccess(query);
+                            await ConnectAccess(query);
                             flagCut = false;
                             dbConn.Close();
                         }
@@ -745,7 +754,7 @@ namespace Jornal
                                            size + "', Ход='" + lenghtCut + "', Вес='" + weight + "', Кол_во_листов='" +
                                            sheetCount + "', Стоимость='" + priceResult + "', Коэффициент='" + kFDetPunDB + "' WHERE Код = " + key;
 
-                            ConnectAccess(query);
+                            await ConnectAccess(query);
                             flagCut = false;
                             dbConn.Close();
                         }
@@ -776,12 +785,12 @@ namespace Jornal
                                        size + "', Ход='" + lenghtCut + "', Вес='" + weight + "', Кол_во_листов='" +
                                        sheetCount + "', Стоимость='" + priceResult + "', Коэффициент='" + kFDetPunDB + "' WHERE Код = " + key;
 
-                        ConnectAccess(query);
+                        await ConnectAccess(query);
                         flagCut = false;
                         dbConn.Close();
                     }
 
-                    if (newOrder.comboBox_Cut.Text == "Газо-кислородная" & thickness >= 16 & thickness <= 90)
+                    if (newOrder.comboBox_Cut.Text == "Газо-кислородная" & thickness >= 16 & thickness <= 201)
                     {
                         string queryPrice = "SELECT * FROM PriceG";
                         ConnectionStringSettings conString;
@@ -805,7 +814,7 @@ namespace Jornal
                                        size + "', Ход='" + lenghtCut + "', Вес='" + weight + "', Кол_во_листов='" +
                                        sheetCount + "', Стоимость='" + priceResult + "', Коэффициент='" + kFDetPunDB + "' WHERE Код = " + key;
 
-                        ConnectAccess(query);
+                        await ConnectAccess(query);
                         flagCut = false;
                         dbConn.Close();
                     }
