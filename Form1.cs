@@ -228,7 +228,6 @@ namespace Jornal
         private async void Form1Load(object sender, EventArgs e)
         {
             DateTime today = DateTime.Now;
-            //  textBox_MyDate.Text = today.ToShortDateString();
             AcceptButton = button_Ok;
             CancelButton = button_Cancel;
             if (SpecaFilePath != null)
@@ -282,13 +281,13 @@ namespace Jornal
             }
             else
             {
-                bool flag = false;
+                bool isNotValide = false;                
                 //***************Speca HansLaser******************
                 if ((textBox_Run.Text[0] == '*' && textBox_Run.Text[1] == '@') || textBox_Run.Text[0] == '@')
                 {
                     bool isDropText = textBox_Run.Text[0] == '*';
                     groupBox_ID_MAT.Visible = true;
-                    flag = true;//check spec
+                    isNotValide = true;//check spec
                     string[] hansLaserSpecArray = textBox_Run.Text.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
                     //for (int i = 0; i < hansLaserSpecArray.Length; i++)
                     //{
@@ -324,38 +323,48 @@ namespace Jornal
                 else
                 {
                     if ((textBox_Run.Text.Substring(0, 1)) == " ")
-                    {               //условие для спецификации из винтех
-                                    // Автозаполение толщины__________________________________________
+                    {        
+                         
+                        //условие для спецификации из винтех
+                                    // Автозаполение толщины__________________________________________                       
                         string[] th = Regex.Split(textBox_Run.Text, "Габариты: ");
                         if (th.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
 
                             string[] th1 = Regex.Split(th[1], "x");
+
                             if (th1.Length < 2)
                             {
-                                flag = true;
+                                isNotValide = true;
                             }
                             else
                             {
                                 string th2 = th1[0];
-                                string[] th3 = th2.Split('.');
-                                if (th3.Length < 2)
+                                if (!th2.Contains("."))
                                 {
-                                    flag = true;
+                                    comboBox_Thickness.Text = th2;
                                 }
                                 else
                                 {
-                                    if (th3[1] == "0")
+                                    string[] th3 = th2.Split('.');
+                                    if (th3.Length < 2)
                                     {
-                                        comboBox_Thickness.Text = th3[0];
+                                        isNotValide = true;
                                     }
                                     else
                                     {
-                                        comboBox_Thickness.Text = th3[0] + ',' + th3[1];
+                                        if (th3[1] == "0")
+                                        {
+                                            comboBox_Thickness.Text = th3[0];
+                                        }
+                                        else
+                                        {
+                                            comboBox_Thickness.Text = th3[0] + ',' + th3[1];
+                                        }
                                     }
                                 }
                             }
@@ -365,7 +374,7 @@ namespace Jornal
                         string[] sG = Regex.Split(textBox_Run.Text, "Материал: ");
                         if (sG.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
@@ -377,7 +386,7 @@ namespace Jornal
                         string[] sz = Regex.Split(textBox_Run.Text, "Габариты: ");
                         if (sz.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
@@ -387,15 +396,14 @@ namespace Jornal
                         }
 
                         //lenght cut
-                        string[] lC = Regex.Split(textBox_Run.Text, "реза:");
+                        string[] lC = Regex.Split(textBox_Run.Text, "реза:");                        
                         if (lC.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
-                            string[] lC1 = Regex.Split(lC[1], " ");
-                            string[] lC2 = Regex.Split(lC1[1], ".");
+                            string[] lC1 = Regex.Split(lC[1], " ");                           
                             string lCSt = lC1[1];
                             string[] res = lCSt.Split('.');
                             int lCInt = Convert.ToInt32(res[0]);
@@ -406,7 +414,7 @@ namespace Jornal
                         string[] w = Regex.Split(textBox_Run.Text, "кг");
                         if (w.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
@@ -417,7 +425,7 @@ namespace Jornal
                         string[] sCnt = Regex.Split(textBox_Run.Text, "Листов:");
                         if (sCnt.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
 
                         }
                         else
@@ -441,45 +449,53 @@ namespace Jornal
                         cntDetPun = $"{cD[1].Trim()}|{cP[1].Trim()}";
                     }
                     else
-                    {               //условие для снецификации из браузера
+                    {
+                                      //условие для снецификации из браузера
                                     //толщина
                         string[] th = Regex.Split(textBox_Run.Text, "Габариты:");
 
                         if (th.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
                             string[] th1 = Regex.Split(th[1], "\t");
                             if (th1.Length < 2)
                             {
-                                flag = true;
+                                isNotValide = true;
                             }
                             else
                             {
                                 string[] th2 = Regex.Split(th1[1], "x");
                                 if (th2.Length < 2)
                                 {
-                                    flag = true;
+                                    isNotValide = true;
                                 }
                                 else
-                                {
-                                    string th3 = th2[0];
-                                    string[] th4 = th3.Split('.');
-                                    if (th4.Length < 2)
+                                {                                    
+                                    if (!th2[0].Contains("."))
                                     {
-                                        flag = true;
+                                        comboBox_Thickness.Text = th2[0];
                                     }
                                     else
                                     {
-                                        if (th4[1] == "0")
+                                        string th3 = th2[0];
+                                        string[] th4 = th3.Split('.');
+                                        if (th4.Length < 2)
                                         {
-                                            comboBox_Thickness.Text = th4[0];
+                                            isNotValide = true;
                                         }
                                         else
                                         {
-                                            comboBox_Thickness.Text = th4[0] + ',' + th4[1];
+                                            if (th4[1] == "0")
+                                            {
+                                                comboBox_Thickness.Text = th4[0];
+                                            }
+                                            else
+                                            {
+                                                comboBox_Thickness.Text = th4[0] + ',' + th4[1];
+                                            }
                                         }
                                     }
                                 }
@@ -504,7 +520,7 @@ namespace Jornal
                         string[] sG = Regex.Split(textBox_Run.Text, "Материал:");
                         if (sG.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
@@ -512,7 +528,7 @@ namespace Jornal
                             string[] sG2 = Regex.Split(sG1[0], "\t");
                             if (sG2.Length < 2)
                             {
-                                flag = true;
+                                isNotValide = true;
                             }
                             else
                             {
@@ -523,14 +539,14 @@ namespace Jornal
                         string[] sz = Regex.Split(textBox_Run.Text, "Габариты:");
                         if (sz.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
                             string[] sz1 = Regex.Split(sz[1], "\t");
                             if (sz1.Length < 2)
                             {
-                                flag = true;
+                                isNotValide = true;
                             }
                             else
                             {
@@ -543,14 +559,14 @@ namespace Jornal
                         string[] lC = Regex.Split(textBox_Run.Text, "реза:");
                         if (lC.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
                             string[] lC1 = Regex.Split(lC[1], "\t");
                             if (lC1.Length < 2)
                             {
-                                flag = true;
+                                isNotValide = true;
                             }
                             else
                             {
@@ -565,14 +581,14 @@ namespace Jornal
                         string[] w = Regex.Split(textBox_Run.Text, "кг");
                         if (w.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
                             string[] w1 = Regex.Split(w[1], "\t");
                             if (w1.Length < 2)
                             {
-                                flag = true;
+                                isNotValide = true;
                             }
                             else
                             {
@@ -583,14 +599,14 @@ namespace Jornal
                         string[] sCnt = Regex.Split(textBox_Run.Text, "Листов:");
                         if (sCnt.Length < 2)
                         {
-                            flag = true;
+                            isNotValide = true;
                         }
                         else
                         {
                             string[] sCnt1 = Regex.Split(sCnt[1], "\t");
                             if (sCnt1.Length < 2)
                             {
-                                flag = true;
+                                isNotValide = true;
                             }
                             else
                             {
@@ -602,7 +618,7 @@ namespace Jornal
                     string[] nS = Regex.Split(textBox_Run.Text, "Спецификация №");
                     if (nS.Length < 2)
                     {
-                        flag = true;
+                        isNotValide = true;
                     }
                     else
                     {
@@ -616,7 +632,7 @@ namespace Jornal
                             textBox_NumSpec.Text = nS1[1] + nS1[2] + "-" + nS1[3];
                         }
                     }
-                    if (flag)
+                    if (isNotValide)
                     {
                         MessageBox.Show("Кажется этот текст не из спецификации БЛОК", "Что-то пошло не так", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
@@ -624,7 +640,7 @@ namespace Jornal
                     string[] dates = Regex.Split(textBox_Run.Text, "Спецификация №");
                     if (dates.Length < 2)
                     {
-                        flag = true;
+                        isNotValide = true;
                     }
                     else
                     {

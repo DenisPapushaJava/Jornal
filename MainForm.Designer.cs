@@ -43,6 +43,7 @@ namespace Jornal
             this.редактироватьToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.результатToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.копироватьКомментарийToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.создатьПапкиToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.telegramКомментарийToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.удалитьToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.цветToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -76,14 +77,13 @@ namespace Jornal
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.добавитьБЛЦБToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.telegramКомментарийToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            this.создатьПапкToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.v111ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.colorDialog = new System.Windows.Forms.ColorDialog();
             this.timer_Color = new System.Windows.Forms.Timer(this.components);
             this.toolStripStatusLabel_Info = new System.Windows.Forms.ToolStripStatusLabel();
             this.statusStrip = new System.Windows.Forms.StatusStrip();
             this.ProgressBar_Info = new System.Windows.Forms.ProgressBar();
-            this.создатьПапкиToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.создатьПапкToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)(this.Grid_Order)).BeginInit();
             this.contextMenuStrip1.SuspendLayout();
             this.panel1.SuspendLayout();
@@ -261,6 +261,14 @@ namespace Jornal
             this.копироватьКомментарийToolStripMenuItem.Size = new System.Drawing.Size(222, 26);
             this.копироватьКомментарийToolStripMenuItem.Text = "Копировать комментарий";
             this.копироватьКомментарийToolStripMenuItem.Click += new System.EventHandler(this.КопироватьКомментарийToolStripMenuItem_Click);
+            // 
+            // создатьПапкиToolStripMenuItem
+            // 
+            this.создатьПапкиToolStripMenuItem.Image = ((System.Drawing.Image)(resources.GetObject("создатьПапкиToolStripMenuItem.Image")));
+            this.создатьПапкиToolStripMenuItem.Name = "создатьПапкиToolStripMenuItem";
+            this.создатьПапкиToolStripMenuItem.Size = new System.Drawing.Size(222, 26);
+            this.создатьПапкиToolStripMenuItem.Text = "Создать папки";
+            this.создатьПапкиToolStripMenuItem.Click += new System.EventHandler(this.создатьПапкиToolStripMenuItem_Click);
             // 
             // telegramКомментарийToolStripMenuItem
             // 
@@ -662,11 +670,19 @@ namespace Jornal
             this.telegramКомментарийToolStripMenuItem1.Text = "Telegram комментарий";
             this.telegramКомментарийToolStripMenuItem1.Click += new System.EventHandler(this.TelegramКомментарийToolStripMenuItem1_Click);
             // 
+            // создатьПапкToolStripMenuItem
+            // 
+            this.создатьПапкToolStripMenuItem.Image = ((System.Drawing.Image)(resources.GetObject("создатьПапкToolStripMenuItem.Image")));
+            this.создатьПапкToolStripMenuItem.Name = "создатьПапкToolStripMenuItem";
+            this.создатьПапкToolStripMenuItem.Size = new System.Drawing.Size(118, 24);
+            this.создатьПапкToolStripMenuItem.Text = "Создать папки";
+            this.создатьПапкToolStripMenuItem.Click += new System.EventHandler(this.создатьПапкиToolStripMenuItem_Click);
+            // 
             // v111ToolStripMenuItem
             // 
             this.v111ToolStripMenuItem.Name = "v111ToolStripMenuItem";
             this.v111ToolStripMenuItem.Size = new System.Drawing.Size(50, 24);
-            this.v111ToolStripMenuItem.Text = "V1.1.3";
+            this.v111ToolStripMenuItem.Text = "V1.1.4";
             // 
             // colorDialog
             // 
@@ -708,22 +724,6 @@ namespace Jornal
             this.ProgressBar_Info.Name = "ProgressBar_Info";
             this.ProgressBar_Info.Size = new System.Drawing.Size(1812, 2);
             this.ProgressBar_Info.TabIndex = 7;
-            // 
-            // создатьПапкиToolStripMenuItem
-            // 
-            this.создатьПапкиToolStripMenuItem.Image = ((System.Drawing.Image)(resources.GetObject("создатьПапкиToolStripMenuItem.Image")));
-            this.создатьПапкиToolStripMenuItem.Name = "создатьПапкиToolStripMenuItem";
-            this.создатьПапкиToolStripMenuItem.Size = new System.Drawing.Size(222, 26);
-            this.создатьПапкиToolStripMenuItem.Text = "Создать папки";
-            this.создатьПапкиToolStripMenuItem.Click += new System.EventHandler(this.создатьПапкиToolStripMenuItem_Click);
-            // 
-            // создатьПапкToolStripMenuItem
-            // 
-            this.создатьПапкToolStripMenuItem.Image = ((System.Drawing.Image)(resources.GetObject("создатьПапкToolStripMenuItem.Image")));
-            this.создатьПапкToolStripMenuItem.Name = "создатьПапкToolStripMenuItem";
-            this.создатьПапкToolStripMenuItem.Size = new System.Drawing.Size(118, 24);
-            this.создатьПапкToolStripMenuItem.Text = "Создать папки";
-            this.создатьПапкToolStripMenuItem.Click += new System.EventHandler(this.создатьПапкиToolStripMenuItem_Click);
             // 
             // MainForm
             // 
